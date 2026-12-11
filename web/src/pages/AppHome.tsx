@@ -50,8 +50,9 @@ function Home() {
 
   async function onSignOut() {
     setLeaving(true);
-    await signOut();
+    // Leave the protected page first, so it doesn't bounce to sign-in.
     navigate("/", { replace: true });
+    await signOut();
   }
 
   return (
