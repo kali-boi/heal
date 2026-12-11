@@ -1,0 +1,18 @@
+# Only the app, its database SQL and the design system are tracked.
+/*
+!/.gitignore
+!/README.md
+!/web/
+!/supabase/
+!/design-system/
+
+# Never commit
+node_modules/
+dist/
+dist-server/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+Thumbs.db

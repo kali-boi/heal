@@ -1,0 +1,132 @@
+// The signed-in home. For now: account status and what happens next.
+// The full patient and provider apps will grow from here.
+import { useState } from "react";
+import { Link, useNavigate } from "react-router";
+import { Icon, LogoMark, Notice } from "../components/ui";
+import { AuthGate } from "../components/AuthGate";
+import { signOut, useAuth, type Profile } from "../lib/auth";
+import { ROLES } from "./Signup";
+
+const LICENCE: Record<string, string> = {
+  doctor: "your MDCN number and a photo ID",
+  pharmacy: "your PCN licence and a photo ID of the superintendent pharmacist",
+  lab: "your MLSCN licence and a photo ID of the person responsible",
+  hospital: "your facility licence and a photo ID of the person responsible",
+  hmo: "your NHIA accreditation and a photo ID of the person responsible",
+  responder: "proof of your ambulance service or emergency room and a photo ID",
+};
+
+function StatusCard({ p }: { p: Profile }) {
+  if (p.role === "patient")
+    return (
+      <Notice icon="check" title="Your HEAL account is ready.">
+        We'll text you when HEAL opens in {p.state === "Another state" ? "your state" : p.state}. Your HEAL ID and record will be waiting.
+      </Notice>
+    );
+  if (p.verification_status === "verified")
+    return <Notice icon="check" title="You're verified.">You'll be able to see patient records, with their consent, when HEAL opens.</Notice>;
+  if (p.verification_status === "rejected")
+    return (
+      <Notice tone="danger" title="We couldn't verify you.">
+        Please <Link to="/contact?topic=support">contact support</Link> and we'll explain what's needed.
+      </Notice>
+    );
+  return (
+    <Notice tone="warn" icon="lock" title="Under review">
+      Next we'll ask for {LICENCE[p.role] ?? "your licence"}. Until HEAL verifies you, you can look around but can't see any patient records.
+    </Notice>
+  );
+}
+
+function Home() {
+  const auth = useAuth();
+  const navigate = useNavigate();
+  const [leaving, setLeaving] = useState(false);
+  if (auth.status !== "signed-in" || !auth.profile) return null;
+  const p = auth.profile;
+  const roleLabel = ROLES.find((r) => r.value === p.role)?.title.replace("I'm a ", "") ?? p.role;
+  const first = p.full_name.split(/\s+/)[0];
+  const phone = p.phone?.replace(/^\+234/, "0");
+
+  async function onSignOut() {
+    setLeaving(true);
+    await signOut();
+    navigate("/", { replace: true });
+  }
+
+  return (
+    <>
+      <p className="caption" style={{ margin: "0 0 4px" }}>{roleLabel}</p>
+      <h1 style={{ fontSize: "1.875rem" }}>Hello, {first}</h1>
+
+      <div className="acct-grid" style={{ marginTop: "var(--s-6)" }}>
+        <div className="grid">
+          <StatusCard p={p} />
+
+          <div className="card">
+            <div className="card-head"><h2 className="h4" style={{ margin: 0 }}>What happens next</h2></div>
+            <ol className="steps">
+              {p.role === "patient" ? (
+                <>
+                  <li><h3>HEAL opens in your area</h3><p>We'll tell you by SMS{p.email ? " and email" : ""}.</p></li>
+                  <li><h3>You get your HEAL ID</h3><p>A number and QR code that's yours for life, ready to show at any hospital on HEAL.</p></li>
+                  <li><h3>You set up your emergency card</h3><p>Blood group, allergies and an emergency contact, shown only as you choose.</p></li>
+                </>
+              ) : (
+                <>
+                  <li><h3>Upload your licence</h3><p>We'll ask for {LICENCE[p.role] ?? "your licence"} here soon.</p></li>
+                  <li><h3>HEAL verifies you</h3><p>We check your licence with the right body. This usually takes a few working days.</p></li>
+                  <li><h3>You start using HEAL</h3><p>Once you're verified and HEAL opens in {p.state === "Another state" ? "your state" : p.state}, you can see patients' records with their consent.</p></li>
+                </>
+              )}
+            </ol>
+          </div>
+        </div>
+
+        <div className="grid">
+          {p.role === "patient" && (
+            <div className="id-card" aria-label="Your HEAL ID (not issued yet)">
+              <div className="id-row"><span className="id-label">HEAL ID</span><span className="id-chip">Coming at launch</span></div>
+              <div className="id-number" style={{ opacity: 0.6 }}>HL ···· ···· ··</div>
+              <div className="id-row"><div style={{ fontWeight: 600 }}>{p.full_name}</div></div>
+            </div>
+          )}
+          <div className="card">
+            <div className="card-head"><h2 className="h4" style={{ margin: 0 }}>Your account</h2></div>
+            <dl className="kv">
+              <dt>Name</dt><dd>{p.full_name}</dd>
+              <dt>Joining as</dt><dd>{roleLabel}</dd>
+              {p.facility && (<><dt>Facility</dt><dd>{p.facility}</dd></>)}
+              {phone && (<><dt>Phone</dt><dd className="num">{phone}</dd></>)}
+              {p.email && (<><dt>Email</dt><dd>{p.email}</dd></>)}
+              <dt>State</dt><dd>{p.state}</dd>
+            </dl>
+          </div>
+          <button className="btn btn-secondary" type="button" onClick={onSignOut} disabled={leaving}>
+            <Icon name="logout" /> {leaving ? "Signing out…" : "Sign out"}
+          </button>
+        </div>
+      </div>
+    </>
+  );
+}
+
+export default function AppHome() {
+  return (
+    <div style={{ minHeight: "100vh", background: "var(--bg)" }}>
+      <header className="acct-bar">
+        <div className="wrap">
+          <Link className="logo" to="/" aria-label="HEAL website"><LogoMark /><span>HEAL</span></Link>
+          <Link className="btn btn-ghost btn-sm" to="/help">Help</Link>
+        </div>
+      </header>
+      <main id="main" className="acct-main">
+        <div className="wrap">
+          <AuthGate need="profile">
+            <Home />
+          </AuthGate>
+        </div>
+      </main>
+    </div>
+  );
+}

@@ -1,0 +1,49 @@
+/* Layout for the /design-system reference page only (scoped). */
+.ds-page /* Style-page layout only. Everything inside the samples comes from heal.css. */
+  .ds-wrap { max-width: 1200px; margin: 0 auto; padding: 0 var(--s-5); }
+  .ds-page .ds-header { border-bottom: 1px solid var(--line); background: var(--surface); }
+  .ds-page .ds-header .ds-wrap { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); min-height: 64px; }
+  .ds-page .ds-toc { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); font-size: var(--fs-small); }
+  .ds-page .ds-toc a { color: var(--ink-2); text-decoration: none; font-weight: 500; }
+  .ds-page .ds-toc a:hover { color: var(--blue); }
+  .ds-page .ds-intro { padding: var(--s-16) 0 var(--s-10); }
+  .ds-page .ds-section { padding: var(--s-12) 0; border-top: 1px solid var(--line); }
+  .ds-page .ds-section > .ds-wrap > h2 { margin-bottom: var(--s-2); }
+  .ds-page .ds-section > .ds-wrap > .lead { margin-bottom: var(--s-8); }
+  .ds-page .ds-grid { display: grid; gap: var(--s-4); }
+  .ds-page .ds-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (max-width: 760px) { .ds-page .ds-grid-2 { grid-template-columns: 1fr; } }
+  .ds-page .ds-grid-4 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  .ds-page .principle h3 { font-size: 1.0625rem; margin-bottom: var(--s-2); }
+  .ds-page .principle p { margin: 0; color: var(--ink-2); font-size: var(--fs-small); }
+  .ds-page .principle .n { font-size: var(--fs-caption); color: var(--ink-3); font-weight: 600; margin-bottom: var(--s-3); display: block; font-variant-numeric: tabular-nums; }
+  .ds-page .swatch { border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; background: var(--surface); }
+  .ds-page .swatch-chip { height: 88px; display: flex; align-items: flex-end; padding: var(--s-3); font-size: var(--fs-caption); font-weight: 600; }
+  .ds-page .swatch-body { padding: var(--s-3) var(--s-4) var(--s-4); }
+  .ds-page .swatch-body strong { display: block; }
+  .ds-page .swatch-body code { font-size: var(--fs-caption); color: var(--ink-3); }
+  .ds-page .swatch-body p { margin: var(--s-2) 0 0; font-size: var(--fs-caption); color: var(--ink-2); }
+  .ds-page .type-row { display: grid; grid-template-columns: 140px 1fr; gap: var(--s-4); align-items: baseline; padding: var(--s-4) 0; border-top: 1px solid var(--line); }
+  .ds-page .type-row:first-child { border-top: 0; }
+  .ds-page .type-row .caption { line-height: 1.4; }
+  .ds-page .demo-row { display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: center; }
+  .ds-page .frame { border: 1px solid var(--line); border-radius: var(--r-xl); overflow: hidden; background: var(--surface); box-shadow: var(--shadow-float); }
+  .ds-page .frame-bar { display: flex; align-items: center; gap: 6px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--surface-2); }
+  .ds-page .frame-bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+  .ds-page .frame-bar span { margin-left: var(--s-3); font-size: var(--fs-caption); color: var(--ink-3); }
+  .ds-page .frame-scroll { overflow-x: auto; }
+  .ds-page .sample-label { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--s-2); margin-bottom: var(--s-4); }
+  .ds-page .sample-label h3 { margin: 0; }
+  .ds-page .phone-row { display: grid; grid-template-columns: 360px 1fr; gap: var(--s-10); align-items: start; }
+  .ds-page .phone { width: 360px; max-width: 100%; height: 760px; border: 10px solid var(--navy); border-radius: 40px; overflow: hidden; background: var(--bg); display: flex; flex-direction: column; box-shadow: var(--shadow-float); }
+  .ds-page .phone .m-app { flex: 1; overflow-y: auto; }
+  .ds-page .notes h3 { margin-top: var(--s-6); }
+  .ds-page .notes h3:first-child { margin-top: 0; }
+  .ds-page .notes ul { margin: 0; padding-left: 1.1em; color: var(--ink-2); font-size: var(--fs-small); }
+  .ds-page .notes li { margin-bottom: var(--s-2); }
+  @media (max-width: 860px) {
+    .ds-page .phone-row { grid-template-columns: minmax(0, 1fr); }
+    .ds-page .phone { margin: 0 auto; }
+    .ds-page .ds-toc { display: none; }
+    .ds-page .type-row { grid-template-columns: 1fr; gap: var(--s-1); }
+  }
