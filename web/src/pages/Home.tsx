@@ -101,7 +101,7 @@ export default function Home() {
             <p className="lead">Nothing is shared until you say yes, and you can always see who looked.</p>
           </div>
           <div style={{ maxWidth: 420 }}>
-            <ConsentCard who="Park Lane Hospital" what="wants to view your record for this visit" />
+            <ConsentCard who="Udi Hills Hospital" what="wants to view your record for this visit" />
           </div>
         </div>
         <div style={{ marginTop: "var(--s-10)" }}>

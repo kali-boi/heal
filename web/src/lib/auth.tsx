@@ -47,9 +47,19 @@ export type Profile = {
 type AuthState =
   | { status: "loading" }
   | { status: "signed-out" }
-  | { status: "signed-in"; session: Session; profile: Profile | null; reloadProfile: () => Promise<void> };
+  | { status: "signed-in"; session: Session; profile: Profile | null; isAdmin: boolean; reloadProfile: () => Promise<void> };
 
 const AuthContext = createContext<AuthState>({ status: "loading" });
+
+/** Admin rights live in the database (004_admin.sql). False if that isn't set up. */
+async function fetchIsAdmin(sb: SupabaseClient): Promise<boolean> {
+  try {
+    const { data, error } = await sb.rpc("is_admin");
+    return !error && data === true;
+  } catch {
+    return false;
+  }
+}
 
 async function fetchProfile(sb: SupabaseClient, userId: string): Promise<Profile | null> {
   const { data, error } = await sb.from("profiles").select("*").eq("id", userId).maybeSingle();
@@ -70,9 +80,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const apply = async (session: Session | null) => {
           if (!alive) return;
           if (!session) return setState({ status: "signed-out" });
+          const isAdmin = await fetchIsAdmin(sb);
           const reloadProfile = async () => {
             const p = await fetchProfile(sb, session.user.id);
-            if (alive) setState({ status: "signed-in", session, profile: p, reloadProfile });
+            if (alive) setState({ status: "signed-in", session, profile: p, isAdmin, reloadProfile });
           };
           let profile: Profile | null = null;
           try {
@@ -80,7 +91,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           } catch {
             profile = null;
           }
-          if (alive) setState({ status: "signed-in", session, profile, reloadProfile });
+          if (alive) setState({ status: "signed-in", session, profile, isAdmin, reloadProfile });
         };
 
         const { data } = await sb.auth.getSession();

@@ -27,6 +27,7 @@ export type RouteDef = {
   element: ReactElement;
   mobileCta?: boolean;
   bare?: boolean; // no site header and footer
+  prerenderOnly?: boolean; // handled by a parent route; only listed so a page file is written
   noindex?: boolean;
 };
 
@@ -52,6 +53,23 @@ export const routes: RouteDef[] = [
   { path: "/reset-password", title: "Choose a new password", description: "Choose a new HEAL password.", element: <AuthProvider><ResetPassword /></AuthProvider>, mobileCta: false, noindex: true },
   { path: "/welcome", title: "Set up your account", description: "Finish setting up your HEAL account.", element: <AuthProvider><Welcome /></AuthProvider>, mobileCta: false, noindex: true },
   { path: "/app", title: "Your account", description: "Your HEAL account.", element: <AuthProvider><AppHome /></AuthProvider>, bare: true, noindex: true },
+  { path: "/app/id", title: "Your account", description: "Your HEAL account.", element: <></>, bare: true, noindex: true, prerenderOnly: true },
+  { path: "/app/record", title: "Your account", description: "Your HEAL account.", element: <></>, bare: true, noindex: true, prerenderOnly: true },
+  { path: "/app/emergency-card", title: "Your account", description: "Your HEAL account.", element: <></>, bare: true, noindex: true, prerenderOnly: true },
+  { path: "/app/access", title: "Your account", description: "Your HEAL account.", element: <></>, bare: true, noindex: true, prerenderOnly: true },
+  { path: "/app/prescriptions", title: "Your account", description: "Your HEAL account.", element: <></>, bare: true, noindex: true, prerenderOnly: true },
+  { path: "/app/results", title: "Your account", description: "Your HEAL account.", element: <></>, bare: true, noindex: true, prerenderOnly: true },
+  { path: "/app/find-care", title: "Your account", description: "Your HEAL account.", element: <></>, bare: true, noindex: true, prerenderOnly: true },
+  { path: "/app/reminders", title: "Your account", description: "Your HEAL account.", element: <></>, bare: true, noindex: true, prerenderOnly: true },
+  { path: "/app/ai", title: "Your account", description: "Your HEAL account.", element: <></>, bare: true, noindex: true, prerenderOnly: true },
+  { path: "/app/family", title: "Your account", description: "Your HEAL account.", element: <></>, bare: true, noindex: true, prerenderOnly: true },
+  { path: "/app/plan", title: "Your account", description: "Your HEAL account.", element: <></>, bare: true, noindex: true, prerenderOnly: true },
+  { path: "/app/more", title: "Your account", description: "Your HEAL account.", element: <></>, bare: true, noindex: true, prerenderOnly: true },
+  { path: "/app/settings", title: "Your account", description: "Your HEAL account.", element: <></>, bare: true, noindex: true, prerenderOnly: true },
+  { path: "/app/sos", title: "Your account", description: "Your HEAL account.", element: <></>, bare: true, noindex: true, prerenderOnly: true },
+  { path: "/app/verification", title: "Your account", description: "Your HEAL account.", element: <></>, bare: true, noindex: true, prerenderOnly: true },
+  { path: "/app/members", title: "Your account", description: "Your HEAL account.", element: <></>, bare: true, noindex: true, prerenderOnly: true },
+  { path: "/app/dashboards", title: "Your account", description: "Your HEAL account.", element: <></>, bare: true, noindex: true, prerenderOnly: true },
   { path: "/privacy-policy", title: "Privacy policy", description: "How HEAL collects, uses, shares and protects personal and health data.", element: <PrivacyPolicy /> },
   { path: "/terms", title: "Terms of use", description: "The terms for using HEAL as a patient, provider or emergency responder.", element: <Terms /> },
   { path: "/consent-policy", title: "Consent policy", description: "How patient consent works on HEAL: requests, approvals, emergency access and removing access.", element: <ConsentPolicy /> },

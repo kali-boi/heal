@@ -15,7 +15,7 @@ export default function Patients() {
             <IdCard right="Shared with 3 facilities" />
             <ConsentCard />
             <ListCard title="Medicines">
-              <StatusRow title="Amoxicillin 500mg" meta="MedPlus, Ogui Road" badge="Ready" tone="ok" />
+              <StatusRow title="Amoxicillin 500mg" meta="Ogui Road Pharmacy" badge="Ready" tone="ok" />
               <StatusRow title="Folic acid 5mg" meta="12 tablets left" badge="Refill soon" tone="warn" />
             </ListCard>
           </>

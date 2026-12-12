@@ -6,6 +6,11 @@ import { Icon, LogoMark, Notice } from "../components/ui";
 import { AuthGate } from "../components/AuthGate";
 import { signOut, useAuth, type Profile } from "../lib/auth";
 import { ROLES } from "./Signup";
+import PatientApp from "./patient/PatientApp";
+import AdminApp from "./admin/AdminApp";
+import { PreviewBanner } from "../components/PreviewBanner";
+import { useViewAs, ViewAsProvider } from "../lib/viewAs";
+import { demoProfile } from "../lib/demo";
 
 const LICENCE: Record<string, string> = {
   doctor: "your MDCN number and a photo ID",
@@ -38,17 +43,20 @@ function StatusCard({ p }: { p: Profile }) {
   );
 }
 
-function Home() {
-  const auth = useAuth();
+function Home({ p, demo }: { p: Profile; demo: boolean }) {
   const navigate = useNavigate();
+  const viewAs = useViewAs();
   const [leaving, setLeaving] = useState(false);
-  if (auth.status !== "signed-in" || !auth.profile) return null;
-  const p = auth.profile;
   const roleLabel = ROLES.find((r) => r.value === p.role)?.title.replace("I'm a ", "") ?? p.role;
   const first = p.full_name.split(/\s+/)[0];
   const phone = p.phone?.replace(/^\+234/, "0");
 
   async function onSignOut() {
+    if (demo) {
+      viewAs.setRole(null);
+      navigate("/app/dashboards");
+      return;
+    }
     setLeaving(true);
     // Leave the protected page first, so it doesn't bounce to sign-in.
     navigate("/", { replace: true });
@@ -104,7 +112,7 @@ function Home() {
             </dl>
           </div>
           <button className="btn btn-secondary" type="button" onClick={onSignOut} disabled={leaving}>
-            <Icon name="logout" /> {leaving ? "Signing out…" : "Sign out"}
+            <Icon name="logout" /> {demo ? "Exit preview" : leaving ? "Signing out…" : "Sign out"}
           </button>
         </div>
       </div>
@@ -112,9 +120,10 @@ function Home() {
   );
 }
 
-export default function AppHome() {
+function ProviderHome({ p, demo = false }: { p: Profile; demo?: boolean }) {
   return (
     <div style={{ minHeight: "100vh", background: "var(--bg)" }}>
+      {demo && <PreviewBanner label={`a ${ROLES.find((r) => r.value === p.role)?.title.toLowerCase() ?? p.role}`} />}
       <header className="acct-bar">
         <div className="wrap">
           <Link className="logo" to="/" aria-label="HEAL website"><LogoMark /><span>HEAL</span></Link>
@@ -123,11 +132,41 @@ export default function AppHome() {
       </header>
       <main id="main" className="acct-main">
         <div className="wrap">
-          <AuthGate need="profile">
-            <Home />
-          </AuthGate>
+          <Home p={p} demo={demo} />
         </div>
       </main>
     </div>
+  );
+}
+
+/** Admins get the admin app (and can preview any role); patients get the patient app;
+ *  other roles see their account status for now. */
+function RoleSwitch() {
+  const auth = useAuth();
+  const viewAs = useViewAs();
+  if (auth.status !== "signed-in" || !auth.profile) return null;
+  if (auth.isAdmin) {
+    if (viewAs.role === "patient") return <PatientApp demo />;
+    if (viewAs.role) return <ProviderHome p={demoProfile(viewAs.role)} demo />;
+    return <AdminApp />;
+  }
+  if (auth.profile.role === "patient") return <PatientApp />;
+  return <ProviderHome p={auth.profile} />;
+}
+
+function AdminAware() {
+  const auth = useAuth();
+  return (
+    <ViewAsProvider enabled={auth.status === "signed-in" && auth.isAdmin}>
+      <RoleSwitch />
+    </ViewAsProvider>
+  );
+}
+
+export default function AppHome() {
+  return (
+    <AuthGate need="profile">
+      <AdminAware />
+    </AuthGate>
   );
 }

@@ -7,12 +7,12 @@ import { describe, Field, focusFirstError, SendError, useFormState, type Errors 
 import { getSupabase, useAuth } from "../lib/auth";
 import { isRole, ROLES, SIGNUP_ROLE_KEY } from "./Signup";
 
-type Values = { role: string; full_name: string; state: string; facility: string; contact_consent: boolean; accepted_terms: boolean };
+type Values = { role: string; full_name: string; date_of_birth: string; sex: string; state: string; facility: string; contact_consent: boolean; accepted_terms: boolean };
 
 function WelcomeForm() {
   const auth = useAuth();
   const navigate = useNavigate();
-  const f = useFormState<Values>({ role: "patient", full_name: "", state: "", facility: "", contact_consent: true, accepted_terms: false });
+  const f = useFormState<Values>({ role: "patient", full_name: "", date_of_birth: "", sex: "", state: "", facility: "", contact_consent: true, accepted_terms: false });
   const { values: v, set, errors, status } = f;
   const provider = v.role !== "patient";
   const needsFacility = provider && v.role !== "doctor";
@@ -30,6 +30,12 @@ function WelcomeForm() {
   function validate(): Errors {
     const e: Errors = {};
     if (v.full_name.trim().length < 2) e.full_name = "Please enter your full name.";
+    if (!provider) {
+      const today = new Date().toISOString().slice(0, 10);
+      if (!v.date_of_birth) e.date_of_birth = "Please enter your date of birth.";
+      else if (v.date_of_birth > today || v.date_of_birth < "1900-01-01") e.date_of_birth = "Please check this date.";
+      if (!v.sex) e.sex = "Please choose one.";
+    }
     if (needsFacility && v.facility.trim().length < 2) e.facility = "Please enter your facility or organisation name.";
     if (!v.state) e.state = "Please choose your state.";
     if (!v.accepted_terms) e.accepted_terms = "Please agree to continue.";
@@ -55,6 +61,11 @@ function WelcomeForm() {
         accepted_terms: v.accepted_terms,
       });
       if (error) throw error;
+      if (!provider) {
+        // The database makes the patient record (and HEAL ID) when the profile is saved.
+        const { error: pe } = await sb.from("patients").update({ date_of_birth: v.date_of_birth, sex: v.sex }).eq("id", user.id);
+        if (pe) throw pe;
+      }
       try { localStorage.removeItem(SIGNUP_ROLE_KEY); } catch { /* ignore */ }
       await auth.reloadProfile();
       navigate("/app", { replace: true });
@@ -78,6 +89,20 @@ function WelcomeForm() {
           <Field id="wc-full_name" label={v.role === "patient" || v.role === "doctor" ? "Your full name" : "Your full name (the person setting this up)"} error={errors.full_name}>
             <input className="input" type="text" autoComplete="name" {...describe("wc-full_name", errors.full_name)} value={v.full_name} onChange={(e) => set("full_name", e.target.value)} />
           </Field>
+          {!provider && (
+            <div className="form-grid">
+              <Field id="wc-date_of_birth" label="Date of birth" error={errors.date_of_birth}>
+                <input className="input" type="date" min="1900-01-01" max={new Date().toISOString().slice(0, 10)} autoComplete="bday" {...describe("wc-date_of_birth", errors.date_of_birth)} value={v.date_of_birth} onChange={(e) => set("date_of_birth", e.target.value)} />
+              </Field>
+              <Field id="wc-sex" label="Sex" error={errors.sex}>
+                <select className="select" {...describe("wc-sex", errors.sex)} value={v.sex} onChange={(e) => set("sex", e.target.value)}>
+                  <option value="">Choose</option>
+                  <option value="female">Female</option>
+                  <option value="male">Male</option>
+                </select>
+              </Field>
+            </div>
+          )}
           {provider && (
             <Field
               id="wc-facility"

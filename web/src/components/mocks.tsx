@@ -22,7 +22,7 @@ export function IdCard({ name = "Amaka Eze", meta = "Blood group O+ · Enugu", r
   );
 }
 
-export function ConsentCard({ who = "Lagoon Clinic", what = "wants to view your record", float = true }: { who?: string; what?: string; float?: boolean }) {
+export function ConsentCard({ who = "Riverside Clinic", what = "wants to view your record", float = true }: { who?: string; what?: string; float?: boolean }) {
   return (
     <div className={float ? "card card-sm card-float" : "card card-sm"}>
       <div className="person">
@@ -72,7 +72,7 @@ export function PrescriptionCard() {
         <span className="badge badge-ok">Ready</span>
       </div>
       <div className="small">Amoxicillin 500mg</div>
-      <div className="caption">Pick up at MedPlus, Ogui Road</div>
+      <div className="caption">Pick up at Ogui Road Pharmacy</div>
     </div>
   );
 }
@@ -116,7 +116,7 @@ export function PatientSummary() {
         </div>
       </div>
       <ListCard title="Recent history">
-        <StatusRow title="Hypertension" meta="Since 2021 · Park Lane Hospital" badge="Ongoing" tone="info" />
+        <StatusRow title="Hypertension" meta="Since 2021 · Udi Hills Hospital" badge="Ongoing" tone="info" />
         <StatusRow title="Lipid panel" meta="Unity Labs · 2 Dec" badge="Ready" tone="ok" />
       </ListCard>
     </>

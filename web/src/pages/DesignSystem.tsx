@@ -93,7 +93,7 @@ export default function DesignSystem() {
         <div className="type-row"><span className="caption">Heading 1<br />40 / Medium</span><span className="h1">Good morning, Dr. Okafor</span></div>
         <div className="type-row"><span className="caption">Heading 2<br />28 / Medium</span><span className="h2">Prescriptions waiting</span></div>
         <div className="type-row"><span className="caption">Heading 3<br />20 / Semibold</span><span className="h3">Penicillin allergy</span></div>
-        <div className="type-row"><span className="caption">Body<br />16 / Regular</span><span>Lagoon Clinic asked to see your record. You choose what they can see and for how long.</span></div>
+        <div className="type-row"><span className="caption">Body<br />16 / Regular</span><span>Riverside Clinic asked to see your record. You choose what they can see and for how long.</span></div>
         <div className="type-row"><span className="caption">Small<br />14 / Regular</span><span className="small muted">Shared with 3 facilities · Last viewed 2 hours ago</span></div>
         <div className="type-row"><span className="caption">Numbers<br />Tabular</span><span className="num" style={{fontSize: "2rem", fontWeight: "500", letterSpacing: "-0.03em"}}>14 · 03 · 128.50</span></div>
       </div>
@@ -146,7 +146,7 @@ export default function DesignSystem() {
         <div className="card">
           <p className="overline">Alerts</p>
           <div className="ds-grid">
-            <div className="alert alert-warn"><Icon name="clash" /><div><strong>Allergy: Penicillin</strong><p>Reported by Lagoon Clinic, March 2026.</p></div></div>
+            <div className="alert alert-warn"><Icon name="clash" /><div><strong>Allergy: Penicillin</strong><p>Reported by Riverside Clinic, March 2026.</p></div></div>
             <div className="alert alert-danger"><Icon name="emergency" /><div><strong>Drug clash</strong><p>Warfarin and ibuprofen together raise bleeding risk.</p></div></div>
             <div className="alert"><Icon name="lock" /><div><strong>Only you can share this</strong><p>Providers see your record after you say yes.</p></div></div>
           </div>
@@ -211,7 +211,7 @@ export default function DesignSystem() {
                 <li><a href="#doctor"><Icon name="referral" />Referrals</a></li>
                 <li><a href="#doctor"><Icon name="lock" />Consent requests<span className="count">2</span></a></li>
               </ul>
-              <div className="facility"><strong>Park Lane Hospital</strong>General Outpatients · Enugu</div>
+              <div className="facility"><strong>Udi Hills Hospital</strong>General Outpatients · Enugu</div>
             </aside>
             <div className="app-main">
               <div className="app-bar">
@@ -253,7 +253,7 @@ export default function DesignSystem() {
                       <ul className="list small">
                         <li><div><div style={{fontWeight: "600"}}>Full blood count</div><div className="caption">Fatima Bello · Unity Labs</div></div><span className="badge badge-danger">Abnormal</span></li>
                         <li><div><div style={{fontWeight: "600"}}>Referral reply</div><div className="caption">Grace Okon · UNTH Cardiology</div></div><span className="badge badge-ok">Accepted</span></li>
-                        <li><div><div style={{fontWeight: "600"}}>Prescription query</div><div className="caption">MedPlus, Ogui Road</div></div><span className="badge badge-warn">Reply</span></li>
+                        <li><div><div style={{fontWeight: "600"}}>Prescription query</div><div className="caption">Ogui Road Pharmacy</div></div><span className="badge badge-warn">Reply</span></li>
                       </ul>
                     </div>
                     <div className="alert alert-warn"><Icon name="clash" /><div><strong>Chinedu Nwosu: allergy</strong><p>Penicillin. Shown before you prescribe.</p></div></div>
@@ -289,7 +289,7 @@ export default function DesignSystem() {
               <div>
                 <div className="m-section-head"><h2>Needs you</h2></div>
                 <div className="card card-sm">
-                  <div className="person"><span className="avatar avatar-sm is-blue">LC</span><div><div className="person-name small">Lagoon Clinic</div><div className="person-meta">wants to view your record for 7 days</div></div></div>
+                  <div className="person"><span className="avatar avatar-sm is-blue">LC</span><div><div className="person-name small">Riverside Clinic</div><div className="person-meta">wants to view your record for 7 days</div></div></div>
                   <div className="consent-actions" style={{display: "flex", gap: "var(--s-2)", marginTop: "var(--s-3)"}}><button className="btn btn-accent btn-sm" type="button" style={{flex: "1"}}>Allow</button><button className="btn btn-secondary btn-sm" type="button" style={{flex: "1"}}>Decline</button></div>
                 </div>
               </div>
@@ -308,14 +308,14 @@ export default function DesignSystem() {
               <div className="card card-sm">
                 <div className="card-head" style={{marginBottom: "var(--s-2)"}}><span className="caption num">10:30 – 11:00</span><span className="badge badge-info">Today</span></div>
                 <div style={{fontWeight: "600"}}>Antenatal check-up</div>
-                <div className="caption">Dr. Okafor · Park Lane Hospital</div>
+                <div className="caption">Dr. Okafor · Udi Hills Hospital</div>
               </div>
 
               <div>
                 <div className="m-section-head"><h2>Medicines</h2><a href="#patient">All</a></div>
                 <div className="card card-sm">
                   <ul className="list small">
-                    <li><div><div style={{fontWeight: "600"}}>Amoxicillin 500mg</div><div className="caption">MedPlus, Ogui Road</div></div><span className="badge badge-ok">Ready</span></li>
+                    <li><div><div style={{fontWeight: "600"}}>Amoxicillin 500mg</div><div className="caption">Ogui Road Pharmacy</div></div><span className="badge badge-ok">Ready</span></li>
                     <li><div><div style={{fontWeight: "600"}}>Folic acid 5mg</div><div className="caption">1 tablet daily · 12 left</div></div><span className="badge badge-warn">Refill soon</span></li>
                   </ul>
                 </div>

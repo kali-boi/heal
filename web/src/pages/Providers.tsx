@@ -62,7 +62,7 @@ export function Hospitals() {
             </ListCard>
             <ListCard title="Referrals">
               <StatusRow title="Grace Okon" meta="To UNTH Cardiology" badge="Accepted" tone="ok" />
-              <StatusRow title="Ibrahim Adamu" meta="From Lagoon Clinic" badge="New" tone="info" />
+              <StatusRow title="Ibrahim Adamu" meta="From Riverside Clinic" badge="New" tone="info" />
             </ListCard>
           </>
         }
@@ -151,9 +151,9 @@ export function Labs() {
         actions={<Link className="btn btn-primary" to="/signup?role=lab">Join as a lab</Link>}
         aside={
           <ListCard title="Test orders" action="Today">
-            <StatusRow title="Full blood count" meta="Fatima Bello · Park Lane Hospital" badge="Urgent" tone="danger" />
-            <StatusRow title="Malaria parasite test" meta="Ibrahim Adamu · Lagoon Clinic" badge="Sample taken" tone="warn" />
-            <StatusRow title="Lipid panel" meta="Chinedu Nwosu · Park Lane Hospital" badge="Done" tone="ok" />
+            <StatusRow title="Full blood count" meta="Fatima Bello · Udi Hills Hospital" badge="Urgent" tone="danger" />
+            <StatusRow title="Malaria parasite test" meta="Ibrahim Adamu · Riverside Clinic" badge="Sample taken" tone="warn" />
+            <StatusRow title="Lipid panel" meta="Chinedu Nwosu · Udi Hills Hospital" badge="Done" tone="ok" />
           </ListCard>
         }
       />
@@ -198,7 +198,7 @@ export function Hmos() {
               </div>
             </div>
             <ListCard title="Approval requests">
-              <StatusRow title="Caesarean section" meta="Park Lane Hospital · ₦450,000" badge="Review" tone="warn" />
+              <StatusRow title="Caesarean section" meta="Udi Hills Hospital · ₦450,000" badge="Review" tone="warn" />
               <StatusRow title="MRI, lower back" meta="UNTH · ₦120,000" badge="Approved" tone="ok" />
             </ListCard>
           </>

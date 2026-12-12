@@ -17,8 +17,8 @@ function Page({ route }: { route: RouteDef }) {
 export default function App() {
   return (
     <Routes>
-      {routes.map((r) => (
-        <Route key={r.path} path={r.path} element={<Page route={r} />} />
+      {routes.filter((r) => !r.prerenderOnly).map((r) => (
+        <Route key={r.path} path={r.path === "/app" ? "/app/*" : r.path} element={<Page route={r} />} />
       ))}
       <Route path="*" element={<Layout><NotFound /></Layout>} />
     </Routes>
