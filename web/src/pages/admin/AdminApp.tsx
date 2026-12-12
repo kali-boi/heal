@@ -257,7 +257,7 @@ function MembersPage({ m }: { m: Members }) {
 
 const DASHBOARDS: { role: Role; text: string; ready: string }[] = [
   { role: "patient", text: "Home, HEAL ID, record, emergency card, access, SOS and settings.", ready: "Full app" },
-  { role: "doctor", text: "Account status and verification steps. Today, patients and prescribing come next.", ready: "Account page" },
+  { role: "doctor", text: "Today, find patient, ask for access, patient record, notes and prescribing.", ready: "Full app" },
   { role: "hospital", text: "Account status and verification steps. Staff, visits and referrals come next.", ready: "Account page" },
   { role: "pharmacy", text: "Account status and verification steps. The prescription queue comes next.", ready: "Account page" },
   { role: "lab", text: "Account status and verification steps. Test orders and results come next.", ready: "Account page" },

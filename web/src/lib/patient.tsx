@@ -1,7 +1,8 @@
 // Patient record data: the patient row, health items, access requests and the access log.
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { getSupabase, useAuth } from "./auth";
-import { DEMO_GRANTS, DEMO_ITEMS, DEMO_LOG, DEMO_ME, DEMO_PATIENT } from "./demo";
+import { DEMO_GRANTS, DEMO_ITEMS, DEMO_LOG, DEMO_ME, DEMO_PATIENT, DEMO_RECORDS } from "./demo";
+import type { Prescription } from "./doctor";
 
 export type Patient = {
   id: string;
@@ -70,6 +71,7 @@ type PatientData = {
   items: HealthItem[];
   grants: Grant[];
   log: LogEntry[];
+  prescriptions: Prescription[];
   reload: () => Promise<void>;
   savePatient: (changes: Partial<Patient>) => Promise<void>;
   addItem: (item: { kind: ItemKind; title: string; detail?: string | null; severity?: HealthItem["severity"] }) => Promise<void>;
@@ -83,10 +85,10 @@ const Ctx = createContext<PatientData | null>(null);
 export function PatientProvider({ children, demo = false }: { children: ReactNode; demo?: boolean }) {
   const auth = useAuth();
   const uid = demo ? null : auth.status === "signed-in" ? auth.session.user.id : null;
-  const [state, setState] = useState<Pick<PatientData, "status" | "patient" | "items" | "grants" | "log">>(
+  const [state, setState] = useState<Pick<PatientData, "status" | "patient" | "items" | "grants" | "log" | "prescriptions">>(
     demo
-      ? { status: "ready", patient: DEMO_PATIENT, items: DEMO_ITEMS, grants: DEMO_GRANTS, log: DEMO_LOG }
-      : { status: "loading", patient: null, items: [], grants: [], log: [] },
+      ? { status: "ready", patient: DEMO_PATIENT, items: DEMO_ITEMS, grants: DEMO_GRANTS, log: DEMO_LOG, prescriptions: DEMO_RECORDS.dp1.prescriptions }
+      : { status: "loading", patient: null, items: [], grants: [], log: [], prescriptions: [] },
   );
   const [demoMe, setDemoMe] = useState<Me>(DEMO_ME);
 
@@ -110,11 +112,12 @@ export function PatientProvider({ children, demo = false }: { children: ReactNod
     if (demo || !uid) return;
     try {
       const sb = await getSupabase();
-      const [p, i, g, l] = await Promise.all([
+      const [p, i, g, l, rx] = await Promise.all([
         sb.from("patients").select("*").eq("id", uid).maybeSingle(),
         sb.from("health_items").select("*").eq("patient_id", uid).order("created_at", { ascending: false }),
         sb.from("access_grants").select("*").eq("patient_id", uid).order("requested_at", { ascending: false }),
         sb.from("access_log").select("*").eq("patient_id", uid).order("viewed_at", { ascending: false }).limit(200),
+        sb.from("prescriptions").select("*").eq("patient_id", uid).order("created_at", { ascending: false }),
       ]);
       const err = p.error || i.error || g.error || l.error;
       if (err) throw err;
@@ -124,6 +127,8 @@ export function PatientProvider({ children, demo = false }: { children: ReactNod
         items: (i.data ?? []) as HealthItem[],
         grants: (g.data ?? []) as Grant[],
         log: (l.data ?? []) as LogEntry[],
+        // Prescriptions arrive with 005_doctor.sql; until then the list is just empty.
+        prescriptions: rx.error ? [] : ((rx.data ?? []) as Prescription[]),
       });
     } catch {
       setState((s) => ({ ...s, status: "error" }));

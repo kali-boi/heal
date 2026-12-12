@@ -1,10 +1,27 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { Icon, Notice } from "../../components/ui";
 import { describe, Field } from "../../components/form";
 import { toE164NG } from "../../lib/auth";
 import { ageFrom, formatHealId, usePatient, type Patient } from "../../lib/patient";
 import { PageTitle } from "./Shell";
+
+/* The Contact Picker API: Chrome on Android only (most HEAL patients). It opens
+ * the phone's own contact list; HEAL only receives the one contact chosen. */
+type PickedContact = { name?: string[]; tel?: string[] };
+type ContactsManager = { select: (props: string[], opts?: { multiple?: boolean }) => Promise<PickedContact[]> };
+const contactsApi = (): ContactsManager | null =>
+  typeof navigator !== "undefined" && "contacts" in navigator && "ContactsManager" in window
+    ? (navigator as unknown as { contacts: ContactsManager }).contacts
+    : null;
+
+/** Turns +234 803 123 4567, 234-803-..., or 0803... into "0803 123 4567". */
+function localPhone(raw: string): string {
+  const e164 = toE164NG(raw);
+  if (!e164) return raw.trim();
+  const d = "0" + e164.slice(4);
+  return `${d.slice(0, 4)} ${d.slice(4, 7)} ${d.slice(7)}`;
+}
 
 const BLOOD = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
 const GENO = ["AA", "AS", "AC", "SS", "SC", "CC"];
@@ -83,6 +100,31 @@ export default function EmergencyCard() {
   const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const set = (k: keyof typeof v, val: string) => { setV((s) => ({ ...s, [k]: val })); setStatus("idle"); };
   const setShow = (k: keyof Shows, val: boolean) => { setShows((s) => ({ ...s, [k]: val })); setStatus("idle"); };
+  const [canPick, setCanPick] = useState(false);
+  const [pickNote, setPickNote] = useState("");
+  useEffect(() => { setCanPick(!!contactsApi()); }, []);
+
+  async function pickContact() {
+    const api = contactsApi();
+    if (!api) return;
+    setPickNote("");
+    try {
+      const [c] = await api.select(["name", "tel"], { multiple: false });
+      if (!c) return; // closed without choosing
+      const name = c.name?.find((n) => n.trim())?.trim() ?? "";
+      const tels = (c.tel ?? []).filter((t) => t.trim());
+      const tel = tels.find((t) => toE164NG(t)) ?? tels[0] ?? "";
+      if (!tel) { setPickNote(`${name || "That contact"} has no phone number saved. Choose someone else, or type the details below.`); return; }
+      setV((s) => ({ ...s, ec_name: name || s.ec_name, ec_phone: localPhone(tel) }));
+      setErrors({});
+      setStatus("idle");
+      if (!toE164NG(tel)) setPickNote("That number doesn't look like a Nigerian mobile. Check it below.");
+      else if (tels.length > 1) setPickNote("That contact has more than one number. Check we picked the right one.");
+      document.getElementById("ec-rel")?.focus();
+    } catch {
+      setPickNote("We couldn't open your contacts. Type the details in instead.");
+    }
+  }
 
 
   async function onSubmit(e: FormEvent) {
@@ -151,7 +193,15 @@ export default function EmergencyCard() {
           </section>
 
           <section className="card">
-            <h2 className="h4">Emergency contact</h2>
+            <div className="card-head" style={{ flexWrap: "wrap", gap: "var(--s-2)" }}>
+              <h2 className="h4" style={{ margin: 0 }}>Emergency contact</h2>
+              {canPick && (
+                <button className="btn btn-secondary btn-sm" type="button" onClick={pickContact}>
+                  <Icon name="patient" /> Choose from contacts
+                </button>
+              )}
+            </div>
+            {pickNote && <p className="caption" role="status" style={{ marginTop: 0 }}>{pickNote}</p>}
             <Field id="ec-name" label="Name" error={errors.ec_name}>
               <input className="input" type="text" autoComplete="off" {...describe("ec-name", errors.ec_name)} value={v.ec_name} onChange={(e) => set("ec_name", e.target.value)} />
             </Field>

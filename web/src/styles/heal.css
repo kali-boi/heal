@@ -106,7 +106,7 @@ a:hover { color: var(--blue-2); }
 button, a, input, select, textarea, label { touch-action: manipulation; }
 img, svg { display: block; max-width: 100%; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.icon { width: 20px; height: 20px; flex: none; }
+.icon { display: inline-block; width: 20px; height: 20px; flex: none; vertical-align: middle; }
 .icon svg { width: 100%; height: 100%; }
 
 /* ---------- Buttons ---------- */
@@ -184,7 +184,7 @@ img, svg { display: block; max-width: 100%; }
 .alert { display: flex; gap: var(--s-3); align-items: flex-start; padding: var(--s-4); border-radius: var(--r-md); background: var(--blue-tint); color: var(--ink); }
 .alert .icon { color: var(--blue); margin-top: 2px; }
 .alert strong { display: block; margin-bottom: 2px; }
-.alert p { margin: 0; color: var(--ink-2); font-size: var(--fs-small); }
+.alert p, .alert .alert-body { margin: 0; color: var(--ink-2); font-size: var(--fs-small); }
 .alert-warn { background: var(--sand); }
 .alert-warn .icon { color: var(--sand-ink); }
 .alert-danger { background: var(--danger-tint); }

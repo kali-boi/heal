@@ -1,6 +1,6 @@
 // The signed-in home. For now: account status and what happens next.
 // The full patient and provider apps will grow from here.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Icon, LogoMark, Notice } from "../components/ui";
 import { AuthGate } from "../components/AuthGate";
@@ -8,6 +8,7 @@ import { signOut, useAuth, type Profile } from "../lib/auth";
 import { ROLES } from "./Signup";
 import PatientApp from "./patient/PatientApp";
 import AdminApp from "./admin/AdminApp";
+import DoctorApp from "./doctor/DoctorApp";
 import { PreviewBanner } from "../components/PreviewBanner";
 import { useViewAs, ViewAsProvider } from "../lib/viewAs";
 import { demoProfile } from "../lib/demo";
@@ -147,10 +148,12 @@ function RoleSwitch() {
   if (auth.status !== "signed-in" || !auth.profile) return null;
   if (auth.isAdmin) {
     if (viewAs.role === "patient") return <PatientApp demo />;
+    if (viewAs.role === "doctor") return <DoctorApp demo />;
     if (viewAs.role) return <ProviderHome p={demoProfile(viewAs.role)} demo />;
     return <AdminApp />;
   }
   if (auth.profile.role === "patient") return <PatientApp />;
+  if (auth.profile.role === "doctor") return <DoctorApp />;
   return <ProviderHome p={auth.profile} />;
 }
 
@@ -163,7 +166,24 @@ function AdminAware() {
   );
 }
 
+/** Development only (npm run dev): /app?demo=patient or /app?demo=doctor shows a
+ *  dashboard with sample data without signing in. Never part of the real build. */
+function DevDemo() {
+  const [role, setRole] = useState<string | null>(null);
+  useEffect(() => {
+    const r = new URLSearchParams(window.location.search).get("demo");
+    if (r) sessionStorage.setItem("heal-dev-demo", r);
+    setRole(r ?? sessionStorage.getItem("heal-dev-demo"));
+  }, []);
+  if (role === "patient") return <PatientApp demo />;
+  if (role === "doctor") return <DoctorApp demo />;
+  return null;
+}
+
 export default function AppHome() {
+  if (import.meta.env.DEV && typeof window !== "undefined" && (new URLSearchParams(window.location.search).get("demo") || sessionStorage.getItem("heal-dev-demo"))) {
+    return <DevDemo />;
+  }
   return (
     <AuthGate need="profile">
       <AdminAware />

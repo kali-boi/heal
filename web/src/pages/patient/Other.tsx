@@ -5,7 +5,7 @@ import type { IconName } from "../../components/icons";
 import { describe, Field } from "../../components/form";
 import { signOut } from "../../lib/auth";
 import { useViewAs } from "../../lib/viewAs";
-import { usePatient } from "../../lib/patient";
+import { formatDate, usePatient } from "../../lib/patient";
 import { EmergencyPreview } from "./EmergencyCard";
 import { PageTitle, useTitle } from "./Shell";
 
@@ -28,14 +28,40 @@ function Waiting({ title, icon, lead, what, back = true }: { title: string; icon
   );
 }
 
-export const Prescriptions = () => (
-  <Waiting
-    title="Prescriptions"
-    icon="pharmacy"
-    lead="When a doctor on HEAL prescribes something for you, it comes here, ready to send to a pharmacy."
-    what={["Active and past prescriptions", "Status for each medicine: sent, dispensed or not in stock", "Choose or change your pharmacy", "Set medicine reminders"]}
-  />
-);
+export function Prescriptions() {
+  const { prescriptions } = usePatient();
+  if (!prescriptions.length)
+    return (
+      <Waiting
+        title="Prescriptions"
+        icon="pharmacy"
+        lead="When a doctor on HEAL prescribes something for you, it comes here, ready to send to a pharmacy."
+        what={["Active and past prescriptions", "Status for each medicine: sent, dispensed or not in stock", "Choose or change your pharmacy (coming soon)", "Set medicine reminders (coming soon)"]}
+      />
+    );
+  const label = { sent: "From your doctor", dispensed: "Dispensed", not_in_stock: "Not in stock", cancelled: "Cancelled" } as const;
+  const tone = { sent: "badge badge-info", dispensed: "badge badge-ok", not_in_stock: "badge badge-warn", cancelled: "badge badge-plain" } as const;
+  return (
+    <>
+      <PageTitle title="Prescriptions" back={{ to: "/app/more", label: "More" }} lead="Medicines your doctors have prescribed on HEAL. Show this screen at a pharmacy for now; sending it to a pharmacy on HEAL is coming soon." />
+      <ul className="items" style={{ maxWidth: 720 }}>
+        {prescriptions.map((rx) => (
+          <li key={rx.id} className="item">
+            <div className="item-top">
+              <div style={{ minWidth: 0 }}>
+                <div className="item-title">{rx.medicine}</div>
+                {[rx.dose, rx.frequency, rx.duration].some(Boolean) && <p className="item-detail">{[rx.dose, rx.frequency, rx.duration].filter(Boolean).join(", ")}</p>}
+                {rx.instructions && <p className="item-detail">{rx.instructions}</p>}
+              </div>
+              <span className={tone[rx.status]}>{label[rx.status]}</span>
+            </div>
+            <div className="item-meta"><span>{rx.prescriber_name}{rx.facility ? `, ${rx.facility}` : ""} · {formatDate(rx.created_at)}</span></div>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
 export const Results = () => (
   <Waiting
     title="Test results"

@@ -185,7 +185,7 @@ export function Notice({ tone = "info", icon, title, children }: { tone?: "info"
       <Icon name={icon ?? fallback} />
       <div>
         {title && <strong>{title}</strong>}
-        <p>{children}</p>
+        <div className="alert-body">{children}</div>
       </div>
     </div>
   );
